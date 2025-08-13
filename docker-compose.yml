@@ -1,0 +1,33 @@
+version: '3.9'
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: example
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-pexample"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  etl:
+    build: .
+    depends_on:
+      mysql:
+        condition: service_healthy
+    volumes:
+      - ./data:/data
+    environment:
+      MYSQL_DSN: "root:example@tcp(mysql:3306)/appdb?parseTime=true&loc=UTC"
+      TABLE: "users"
+      WM_COL: "updated_at"
+      OUT: "/data/out.ndjson"
+
+volumes:
+  mysql_data:

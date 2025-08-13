@@ -1,0 +1,13 @@
+CREATE DATABASE IF NOT EXISTS appdb CHARACTER SET utf8mb4;
+USE appdb;
+
+CREATE TABLE IF NOT EXISTS users (
+  id BIGINT PRIMARY KEY AUTO_INCREMENT,
+  name VARCHAR(100),
+  email VARCHAR(200),
+  updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+INSERT INTO users(name,email) VALUES
+('Alice','alice@example.com'),
+('Bob','bob@example.com');
